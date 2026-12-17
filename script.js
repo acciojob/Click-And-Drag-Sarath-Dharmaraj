@@ -1,56 +1,39 @@
-// if there is an mistake, point the exact line - the element getting dragged only inisde the container. i verified it with 3 source after countless same matter failed multiple line failed
+// if there is an mistake, point the exact line - the element getting dragged only inisde the container. i verified it with 3 source after countless same matter failed multiple line failed. give me correct logic 
 const container = document.querySelector(".container");
 const cubes = document.querySelectorAll(".cube");
 
 let activeCube = null;
-let startX = 0;
-let startY = 0;
-let startLeft = 0;
-let startTop = 0;
+let offsetX = 0;
+let offsetY = 0;
 
 cubes.forEach((cube) => {
   cube.addEventListener("mousedown", (e) => {
     activeCube = cube;
     activeCube.classList.add("dragging");
 
-    startX = e.clientX;
-    startY = e.clientY;
-    startLeft = parseFloat(cube.style.left) || 0;
-    startTop = parseFloat(cube.style.top) || 0;
+    const cubeRect = cube.getBoundingClientRect();
+    offsetX = e.clientX - cubeRect.left;
+    offsetY = e.clientY - cubeRect.top;
   });
 });
 
 document.addEventListener("mousemove", (e) => {
   if (!activeCube) return;
 
-  let nextLeft = startLeft + (e.clientX - startX);
-  let nextTop = startTop + (e.clientY - startY);
-
-  activeCube.style.left = `${nextLeft}px`;
-  activeCube.style.top = `${nextTop}px`;
-
   const containerRect = container.getBoundingClientRect();
-  const cubeRect = activeCube.getBoundingClientRect();
 
-  const leftBound = containerRect.left + container.clientLeft;
-  const rightBound = leftBound + container.clientWidth;
-  const topBound = containerRect.top + container.clientTop;
-  const bottomBound = topBound + container.clientHeight;
+  let newLeft = e.clientX - containerRect.left - offsetX;
+  let newTop = e.clientY - containerRect.top - offsetY;
 
-  if (cubeRect.left < leftBound) {
-    nextLeft += leftBound - cubeRect.left;
-  } else if (cubeRect.right > rightBound) {
-    nextLeft -= cubeRect.right - rightBound;
-  }
+  const maxLeft = container.clientWidth - activeCube.offsetWidth;
+  const maxTop = container.clientHeight - activeCube.offsetHeight;
 
-  if (cubeRect.top < topBound) {
-    nextTop += topBound - cubeRect.top;
-  } else if (cubeRect.bottom > bottomBound) {
-    nextTop -= cubeRect.bottom - bottomBound;
-  }
+  newLeft = Math.max(0, Math.min(newLeft, maxLeft));
+  newTop = Math.max(0, Math.min(newTop, maxTop));
 
-  activeCube.style.left = `${nextLeft}px`;
-  activeCube.style.top = `${nextTop}px`;
+  activeCube.style.position = "absolute";
+  activeCube.style.left = `${newLeft}px`;
+  activeCube.style.top = `${newTop}px`;
 });
 
 document.addEventListener("mouseup", () => {
