@@ -21,10 +21,10 @@ body {
   background: rgba(255, 255, 255, 0.08);
   overflow: hidden;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(2, 1fr);
-  justify-items: center;
-  align-items: center;
+  grid-template-columns: repeat(4, 100px);
+  grid-template-rows: repeat(2, 100px);
+  justify-content: center;
+  align-content: center;
   gap: 20px;
   padding: 20px;
 }
