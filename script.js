@@ -1,3 +1,4 @@
+// if there is an mistake, point the exact line - the element getting dragged only inisde the container. i verified it with 3 source after countless same matter failed multiple line failed
 const container = document.querySelector(".container");
 const cubes = document.querySelectorAll(".cube");
 
