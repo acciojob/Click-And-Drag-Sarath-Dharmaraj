@@ -1,26 +1,34 @@
 const container = document.querySelector(".container");
 const cubes = document.querySelectorAll(".cube");
 
-// Lock each cube's initial grid coordinates before switching to absolute positioning
-const positions = Array.from(cubes).map((cube) => ({
-  left: cube.offsetLeft,
-  top: cube.offsetTop,
-}));
-
-cubes.forEach((cube, i) => {
-  cube.style.position = "absolute";
-  cube.style.left = `${positions[i].left}px`;
-  cube.style.top = `${positions[i].top}px`;
-});
-
+let isPositioned = false;
 let activeCube = null;
 let startX = 0;
 let startY = 0;
 let initialLeft = 0;
 let initialTop = 0;
 
+function lockGridPositions() {
+  if (isPositioned) return;
+
+  const positions = Array.from(cubes).map((cube) => ({
+    left: cube.offsetLeft,
+    top: cube.offsetTop,
+  }));
+
+  cubes.forEach((cube, i) => {
+    cube.style.position = "absolute";
+    cube.style.left = `${positions[i].left}px`;
+    cube.style.top = `${positions[i].top}px`;
+  });
+
+  isPositioned = true;
+}
+
 cubes.forEach((cube) => {
   cube.addEventListener("mousedown", (e) => {
+    lockGridPositions();
+
     activeCube = cube;
     activeCube.classList.add("dragging");
 
