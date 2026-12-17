@@ -19,9 +19,12 @@ body {
   height: 450px;
   border: 2px solid #ffffff;
   background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
   display: grid;
-  grid-template-columns: repeat(4, 100px);
-  grid-template-rows: repeat(2, 100px);
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  justify-items: center;
+  align-items: center;
   gap: 20px;
   padding: 20px;
 }
