@@ -4,10 +4,12 @@ const cubes = document.querySelectorAll(".cube");
 let activeCube = null;
 let startX = 0;
 let startY = 0;
-let currentLeft = 0;
-let currentTop = 0;
-let baseLeft = 0;
-let baseTop = 0;
+let startLeft = 0;
+let startTop = 0;
+let minDx = 0;
+let maxDx = 0;
+let minDy = 0;
+let maxDy = 0;
 
 cubes.forEach((cube) => {
   cube.addEventListener("mousedown", (e) => {
@@ -16,27 +18,32 @@ cubes.forEach((cube) => {
 
     startX = e.clientX;
     startY = e.clientY;
-    currentLeft = parseFloat(cube.style.left) || 0;
-    currentTop = parseFloat(cube.style.top) || 0;
-    baseLeft = cube.offsetLeft - currentLeft;
-    baseTop = cube.offsetTop - currentTop;
+    startLeft = parseFloat(cube.style.left) || 0;
+    startTop = parseFloat(cube.style.top) || 0;
+
+    const cRect = container.getBoundingClientRect();
+    const cubeRect = cube.getBoundingClientRect();
+
+    const innerLeft = cRect.left + container.clientLeft;
+    const innerTop = cRect.top + container.clientTop;
+    const innerRight = innerLeft + container.clientWidth;
+    const innerBottom = innerTop + container.clientHeight;
+
+    minDx = innerLeft - cubeRect.left;
+    maxDx = innerRight - cubeRect.right;
+    minDy = innerTop - cubeRect.top;
+    maxDy = innerBottom - cubeRect.bottom;
   });
 });
 
 document.addEventListener("mousemove", (e) => {
   if (!activeCube) return;
 
-  const dx = e.clientX - startX;
-  const dy = e.clientY - startY;
+  const dx = Math.max(minDx, Math.min(e.clientX - startX, maxDx));
+  const dy = Math.max(minDy, Math.min(e.clientY - startY, maxDy));
 
-  const maxLeft = container.clientWidth - activeCube.offsetWidth;
-  const maxTop = container.clientHeight - activeCube.offsetHeight;
-
-  const targetLeft = Math.max(0, Math.min(baseLeft + currentLeft + dx, maxLeft));
-  const targetTop = Math.max(0, Math.min(baseTop + currentTop + dy, maxTop));
-
-  activeCube.style.left = `${targetLeft - baseLeft}px`;
-  activeCube.style.top = `${targetTop - baseTop}px`;
+  activeCube.style.left = `${startLeft + dx}px`;
+  activeCube.style.top = `${startTop + dy}px`;
 });
 
 document.addEventListener("mouseup", () => {
