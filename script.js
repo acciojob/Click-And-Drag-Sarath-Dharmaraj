@@ -6,10 +6,6 @@ let startX = 0;
 let startY = 0;
 let startLeft = 0;
 let startTop = 0;
-let minDx = 0;
-let maxDx = 0;
-let minDy = 0;
-let maxDy = 0;
 
 cubes.forEach((cube) => {
   cube.addEventListener("mousedown", (e) => {
@@ -20,30 +16,40 @@ cubes.forEach((cube) => {
     startY = e.clientY;
     startLeft = parseFloat(cube.style.left) || 0;
     startTop = parseFloat(cube.style.top) || 0;
-
-    const containerRect = container.getBoundingClientRect();
-    const cubeRect = cube.getBoundingClientRect();
-
-    const innerLeft = containerRect.left + container.clientLeft;
-    const innerTop = containerRect.top + container.clientTop;
-    const innerRight = innerLeft + container.clientWidth;
-    const innerBottom = innerTop + container.clientHeight;
-
-    minDx = innerLeft - cubeRect.left;
-    maxDx = innerRight - cubeRect.right;
-    minDy = innerTop - cubeRect.top;
-    maxDy = innerBottom - cubeRect.bottom;
   });
 });
 
 document.addEventListener("mousemove", (e) => {
   if (!activeCube) return;
 
-  const dx = Math.max(minDx, Math.min(e.clientX - startX, maxDx));
-  const dy = Math.max(minDy, Math.min(e.clientY - startY, maxDy));
+  let nextLeft = startLeft + (e.clientX - startX);
+  let nextTop = startTop + (e.clientY - startY);
 
-  activeCube.style.left = `${startLeft + dx}px`;
-  activeCube.style.top = `${startTop + dy}px`;
+  activeCube.style.left = `${nextLeft}px`;
+  activeCube.style.top = `${nextTop}px`;
+
+  const containerRect = container.getBoundingClientRect();
+  const cubeRect = activeCube.getBoundingClientRect();
+
+  const leftBound = containerRect.left + container.clientLeft;
+  const rightBound = leftBound + container.clientWidth;
+  const topBound = containerRect.top + container.clientTop;
+  const bottomBound = topBound + container.clientHeight;
+
+  if (cubeRect.left < leftBound) {
+    nextLeft += leftBound - cubeRect.left;
+  } else if (cubeRect.right > rightBound) {
+    nextLeft -= cubeRect.right - rightBound;
+  }
+
+  if (cubeRect.top < topBound) {
+    nextTop += topBound - cubeRect.top;
+  } else if (cubeRect.bottom > bottomBound) {
+    nextTop -= cubeRect.bottom - bottomBound;
+  }
+
+  activeCube.style.left = `${nextLeft}px`;
+  activeCube.style.top = `${nextTop}px`;
 });
 
 document.addEventListener("mouseup", () => {
